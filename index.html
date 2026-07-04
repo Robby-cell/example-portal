@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enterprise Analytics Portal</title>
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Chart.js and required plugins for Time Series and Zooming -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1"></script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- Mobile Overlay -->
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar" id="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-chart-line"></i> ExamplePortal</h2>
+        </div>
+        <ul class="nav-links">
+          <li class="active">
+            <a href="#" data-target="view-dashboard"
+              ><i class="fas fa-home"></i> Dashboard</a
+            >
+          </li>
+          <li>
+            <a href="#" data-target="view-users"
+              ><i class="fas fa-users"></i> Users</a
+            >
+          </li>
+          <li>
+            <a href="#" data-target="view-sales"
+              ><i class="fas fa-file-invoice-dollar"></i> Sales</a
+            >
+          </li>
+          <li>
+            <a href="#" data-target="view-settings"
+              ><i class="fas fa-cog"></i> Settings</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <header class="top-header">
+          <div class="header-left">
+            <button class="menu-toggle" id="menu-toggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <div class="search-bar">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Search..." />
+            </div>
+          </div>
+          <div class="user-profile">
+            <span class="user-name">Admin User</span>
+            <div class="avatar"><i class="fas fa-user"></i></div>
+          </div>
+        </header>
+
+        <!-- ================= VIEW: DASHBOARD ================= -->
+        <div id="view-dashboard" class="view-section active">
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon sales"><i class="fas fa-wallet"></i></div>
+              <div class="kpi-details">
+                <h3>Total Revenue</h3>
+                <p id="kpi-revenue">Loading...</p>
+              </div>
+            </div>
+            <!-- Other KPIs... -->
+            <div class="kpi-card">
+              <div class="kpi-icon users">
+                <i class="fas fa-user-friends"></i>
+              </div>
+              <div class="kpi-details">
+                <h3>Active Users</h3>
+                <p id="kpi-users">Loading...</p>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon performance">
+                <i class="fas fa-bolt"></i>
+              </div>
+              <div class="kpi-details">
+                <h3>System Uptime</h3>
+                <p id="kpi-uptime">Loading...</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="data-section">
+            <div class="chart-container card">
+              <div class="card-header">
+                <h3>Revenue Overview</h3>
+                <div class="chart-filters">
+                  <button class="filter-btn active" data-months="1">1M</button>
+                  <button class="filter-btn" data-months="6">6M</button>
+                  <button class="filter-btn" data-months="12">1Y</button>
+                </div>
+              </div>
+
+              <!-- Simplified canvas wrapper for native zooming -->
+              <div class="canvas-wrapper">
+                <canvas id="revenueChart"></canvas>
+              </div>
+              <p class="chart-hint">
+                <i class="fas fa-mouse-pointer"></i> Tip: Click and drag chart
+                to pan timeline. Scroll to zoom.
+              </p>
+            </div>
+
+            <div class="table-container card">
+              <h3>Recent Transactions</h3>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Date</th>
+                      <th>Client</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-body">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= VIEW: USERS ================= -->
+        <div id="view-users" class="view-section">
+          <div class="page-header">
+            <h2>User Management</h2>
+            <button class="primary-btn">
+              <i class="fas fa-plus"></i> Add User
+            </button>
+          </div>
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Last Login</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Sarah Connor</td>
+                    <td>sarah@example.com</td>
+                    <td>Admin</td>
+                    <td>Today</td>
+                    <td><span class="status completed">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>John Smith</td>
+                    <td>john@example.com</td>
+                    <td>Editor</td>
+                    <td>Yesterday</td>
+                    <td><span class="status completed">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>Emily Chen</td>
+                    <td>emily@example.com</td>
+                    <td>Viewer</td>
+                    <td>2 days ago</td>
+                    <td><span class="status pending">Offline</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW: SALES ================= -->
+        <div id="view-sales" class="view-section">
+          <div class="page-header">
+            <h2>Sales Pipeline</h2>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-details">
+                <h3>Q3 Target</h3>
+                <p>$150,000</p>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-details">
+                <h3>Deals Won</h3>
+                <p>42</p>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top: 20px">
+            <h3>Recent Invoices</h3>
+            <p style="color: var(--text-muted); margin-top: 10px">
+              All invoices have been cleared for this period.
+            </p>
+          </div>
+        </div>
+
+        <!-- ================= VIEW: SETTINGS ================= -->
+        <div id="view-settings" class="view-section">
+          <div class="page-header">
+            <h2>System Settings</h2>
+          </div>
+          <div class="card">
+            <form class="settings-form" onsubmit="event.preventDefault()">
+              <div class="form-group">
+                <label>Company Name</label>
+                <input
+                  type="text"
+                  value="Example Portal Inc."
+                  class="form-input"
+                />
+              </div>
+              <div class="form-group">
+                <label>Support Email</label>
+                <input
+                  type="email"
+                  value="support@exampleportal.com"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-group toggle-group">
+                <label>Enable Email Notifications</label>
+                <input type="checkbox" checked />
+              </div>
+              <button class="primary-btn" style="margin-top: 20px">
+                Save Changes
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
